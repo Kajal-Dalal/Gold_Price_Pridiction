@@ -1,0 +1,267 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Gold & Silver Price Prediction</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Gold_Price_Pridiction.styles.css" asp-append-version="true" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        /* Gold & Silver Theme Colors */
+        :root {
+            --gold-primary: #D4AF37;
+            --gold-dark: #B8941E;
+            --gold-light: #F4E4B8;
+            --silver-primary: #C0C0C0;
+            --silver-dark: #A8A8A8;
+            --silver-light: #E8E8E8;
+            --gradient-gold: linear-gradient(135deg, #D4AF37 0%, #F4E4B8 100%);
+            --gradient-silver: linear-gradient(135deg, #A8A8A8 0%, #E8E8E8 100%);
+            --gradient-mixed: linear-gradient(135deg, #D4AF37 0%, #C0C0C0 50%, #D4AF37 100%);
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #fdfbf7 0%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        main {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Animated Background Bars */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+        
+        .price-bar {
+            position: absolute;
+            width: 40px;
+            border-radius: 8px;
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .bar-rising {
+            background: linear-gradient(to top, #28a745, #20c997);
+            animation-name: riseBar;
+        }
+        
+        .bar-falling {
+            background: linear-gradient(to bottom, #dc3545, #fd7e14);
+            animation-name: fallBar;
+        }
+        
+        @@keyframes riseBar {
+            0% {
+                transform: translateY(100vh) scaleY(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateY(0) scaleY(1);
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) scaleY(0.5);
+                opacity: 0;
+            }
+        }
+        
+        @@keyframes fallBar {
+            0% {
+                transform: translateY(-100vh) scaleY(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateY(0) scaleY(1);
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) scaleY(0.5);
+                opacity: 0;
+            }
+        }
+        
+        .navbar {
+            background: var(--gradient-mixed) !important;
+            border-bottom: 3px solid var(--gold-dark) !important;
+            box-shadow: 0 4px 6px rgba(212, 175, 55, 0.2) !important;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .navbar-brand {
+            color: #1a1a1a !important;
+            font-weight: bold;
+            font-size: 1.4rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+        
+        .navbar-brand i {
+            color: var(--gold-dark);
+        }
+        
+        .nav-link {
+            color: #2c2c2c !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--gold-dark) !important;
+            transform: translateY(-2px);
+        }
+        
+        .nav-link i {
+            color: var(--gold-dark);
+        }
+        
+        .footer {
+            background: var(--gradient-mixed);
+            border-top: 3px solid var(--gold-dark) !important;
+            padding: 20px 0;
+            margin-top: auto;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+            z-index: 10;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-gold);
+            border: 2px solid var(--gold-dark);
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            background: var(--gold-dark);
+            border-color: var(--gold-primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(212, 175, 55, 0.3);
+        }
+        
+        .card {
+            border: 2px solid var(--gold-light);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+        }
+        
+        .card-header {
+            background: var(--gradient-gold) !important;
+            color: #1a1a1a !important;
+            font-weight: bold;
+            border-bottom: 2px solid var(--gold-dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Bars -->
+    <div class="background-animation">
+        <!-- Rising bars (Green) -->
+        <div class="price-bar bar-rising" style="left: 5%; height: 150px; animation-duration: 8s; animation-delay: 0s;"></div>
+        <div class="price-bar bar-rising" style="left: 15%; height: 200px; animation-duration: 10s; animation-delay: 2s;"></div>
+        <div class="price-bar bar-rising" style="left: 25%; height: 180px; animation-duration: 9s; animation-delay: 1s;"></div>
+        <div class="price-bar bar-rising" style="left: 45%; height: 160px; animation-duration: 11s; animation-delay: 3s;"></div>
+        <div class="price-bar bar-rising" style="left: 65%; height: 190px; animation-duration: 8.5s; animation-delay: 1.5s;"></div>
+        <div class="price-bar bar-rising" style="left: 85%; height: 170px; animation-duration: 9.5s; animation-delay: 2.5s;"></div>
+        
+        <!-- Falling bars (Red) -->
+        <div class="price-bar bar-falling" style="left: 10%; height: 140px; animation-duration: 9s; animation-delay: 0.5s;"></div>
+        <div class="price-bar bar-falling" style="left: 20%; height: 185px; animation-duration: 10.5s; animation-delay: 2.5s;"></div>
+        <div class="price-bar bar-falling" style="left: 35%; height: 165px; animation-duration: 8.5s; animation-delay: 1.2s;"></div>
+        <div class="price-bar bar-falling" style="left: 55%; height: 175px; animation-duration: 9.8s; animation-delay: 3.2s;"></div>
+        <div class="price-bar bar-falling" style="left: 75%; height: 155px; animation-duration: 10.2s; animation-delay: 0.8s;"></div>
+        <div class="price-bar bar-falling" style="left: 90%; height: 195px; animation-duration: 11.5s; animation-delay: 2.8s;"></div>
+    </div>
+    
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-gem"></i> Gold & Silver Prediction
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Prediction" asp-action="Index">
+                                <i class="bi bi-graph-up-arrow"></i> AI Prediction
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Prediction" asp-action="Dashboard">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">
+                                <i class="bi bi-shield-lock"></i> Privacy
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main role="main" class="flex-grow-1" style="padding-bottom: 100px;">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="border-top footer text-muted">
+        <div class="container text-center">
+            <p class="mb-0" style="color: #1a1a1a; font-weight: 500;">
+                <i class="bi bi-gem" style="color: var(--gold-dark);"></i> 
+                &copy; 2026 - Gold & Silver Price Prediction - 
+                <a asp-area="" asp-controller="Home" asp-action="Privacy" style="color: var(--gold-dark);">Privacy</a>
+            </p>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
